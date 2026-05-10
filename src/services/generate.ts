@@ -1,7 +1,7 @@
 import JSZip from 'jszip';
 import { SIZE_SPECS, type SizeSpec } from '../domain/specs';
 import { DEFAULT_PLACEMENT } from '../domain/defaults';
-import type { CompositorBgInput } from '../domain/types';
+import type { CompositorBgInput, Placement } from '../domain/types';
 import { compose } from '../domain/compositor/compose';
 import { decodeBlob } from '../domain/compositor/decode';
 import { outputFilename, sanitizeProductName } from '../domain/compositor/filename';
@@ -20,6 +20,11 @@ export type GenerateResult = {
   failures: { specId: string; error: string }[];
 };
 
+export type GenerateOptions = {
+  productPlacement?: Placement;
+  emblem?: { file: File; placement: Placement } | null;
+};
+
 export class MissingTemplatesError extends Error {
   constructor(public readonly missing: SizeSpec[]) {
     super(
@@ -34,20 +39,14 @@ function deriveProductName(file: File): string {
   return sanitizeProductName(base) || 'product';
 }
 
-/**
- * MVP generation pipeline:
- *  1) Validate all non-gray spec slots have a registered template.
- *  2) Decode the product cutout once.
- *  3) For each of the 10 specs, compose() with DEFAULT_PLACEMENT and append PNG to ZIP.
- *  4) Return ZIP Blob + manifest summary.
- *
- * Runs entirely on the main thread (no Web Worker per MVP scope cut).
- */
 export async function generateThumbnails(
   productFile: File,
+  options: GenerateOptions = {},
   onProgress?: (p: GenerateProgress) => void,
 ): Promise<GenerateResult> {
-  // Step 1 — load templates
+  const productPlacement = options.productPlacement ?? DEFAULT_PLACEMENT;
+  const emblemSpec = options.emblem ?? null;
+
   const records = await getAllTemplates();
   const templateMap = new Map(records.map((r) => [r.specId, r]));
   const missing = SIZE_SPECS.filter(
@@ -55,11 +54,11 @@ export async function generateThumbnails(
   );
   if (missing.length > 0) throw new MissingTemplatesError(missing);
 
-  // Step 2 — decode product cutout
   const productBitmap = await decodeBlob(productFile);
   const productName = deriveProductName(productFile);
 
-  // Step 3 — compose each spec
+  const emblemBitmap = emblemSpec ? await decodeBlob(emblemSpec.file) : null;
+
   const zip = new JSZip();
   const failures: { specId: string; error: string }[] = [];
   let done = 0;
@@ -77,12 +76,20 @@ export async function generateThumbnails(
         bgInput = { kind: 'image', bitmap };
       }
 
-      const pngBlob = await compose(spec, bgInput, productBitmap, DEFAULT_PLACEMENT);
-      const filename = outputFilename(spec, productName);
-      const arrayBuffer = await pngBlob.arrayBuffer();
-      zip.file(`${productName}/${filename}`, arrayBuffer);
+      const pngBlob = await compose(
+        spec,
+        bgInput,
+        productBitmap,
+        productPlacement,
+        emblemBitmap ?? undefined,
+        emblemBitmap && emblemSpec ? emblemSpec.placement : undefined,
+      );
 
-      // close decoded bg bitmap to free memory
+      const filename = outputFilename(spec, productName);
+      const folder = emblemSpec ? `${productName}/with-emblem` : productName;
+      const arrayBuffer = await pngBlob.arrayBuffer();
+      zip.file(`${folder}/${filename}`, arrayBuffer);
+
       if (bgInput.kind === 'image') bgInput.bitmap.close();
 
       done++;
@@ -95,8 +102,8 @@ export async function generateThumbnails(
   }
   onProgress?.({ done, total });
   productBitmap.close();
+  emblemBitmap?.close();
 
-  // Step 4 — manifest
   zip.file(
     `${productName}/manifest.json`,
     JSON.stringify(
@@ -104,7 +111,10 @@ export async function generateThumbnails(
         schemaVersion: 1,
         productName,
         generatedAt: new Date().toISOString(),
-        placement: DEFAULT_PLACEMENT,
+        productPlacement,
+        emblem: emblemSpec
+          ? { filename: emblemSpec.file.name, placement: emblemSpec.placement }
+          : null,
         specs: SIZE_SPECS.map((s) => ({
           id: s.id,
           width: s.width,
@@ -130,12 +140,7 @@ export async function generateThumbnails(
     compressionOptions: { level: 6 },
   });
 
-  return {
-    zipBlob,
-    productName,
-    generatedCount: done,
-    failures,
-  };
+  return { zipBlob, productName, generatedCount: done, failures };
 }
 
 export function downloadZip(blob: Blob, filename: string): void {
