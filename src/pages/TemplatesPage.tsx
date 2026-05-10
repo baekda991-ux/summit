@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useTemplatesStore } from '../stores/templates.store';
 import { TemplateGrid } from '../components/TemplateGrid';
+import { TemplateSlot } from '../components/TemplateSlot';
 
 export function TemplatesPage() {
   const { records, loading, loadTemplates } = useTemplatesStore();
@@ -20,7 +21,12 @@ export function TemplatesPage() {
       {loading ? (
         <p className="text-sm text-gray-400">불러오는 중...</p>
       ) : (
-        <TemplateGrid records={records} />
+        <TemplateGrid
+          records={records}
+          renderSlot={(spec, record) => (
+            <TemplateSlot spec={spec} record={record} />
+          )}
+        />
       )}
     </div>
   );
