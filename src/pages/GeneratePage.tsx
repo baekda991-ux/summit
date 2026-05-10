@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { SIZE_SPECS } from '../domain/specs';
+import { SIZE_SPECS, type SizeSpecId } from '../domain/specs';
 import { DEFAULT_PLACEMENT } from '../domain/defaults';
 import type { Placement } from '../domain/types';
 import { useTemplatesStore } from '../stores/templates.store';
@@ -10,6 +10,7 @@ import {
   downloadZip,
   MissingTemplatesError,
   type GenerateProgress,
+  type PerSpecPlacements,
 } from '../services/generate';
 import { PlacementEditor, PlacementSliders } from '../components/PlacementEditor';
 
@@ -20,6 +21,16 @@ type Status =
   | { kind: 'error'; message: string };
 
 const DEFAULT_EMBLEM_PLACEMENT: Placement = { cx: 0.85, cy: 0.85, scale: 0.2 };
+
+function fillAll(p: Placement): Record<SizeSpecId, Placement> {
+  return SIZE_SPECS.reduce(
+    (acc, s) => {
+      acc[s.id] = { ...p };
+      return acc;
+    },
+    {} as Record<SizeSpecId, Placement>,
+  );
+}
 
 export function GeneratePage() {
   const records = useTemplatesStore((s) => s.records);
@@ -32,18 +43,24 @@ export function GeneratePage() {
   const [emblemBitmap, setEmblemBitmap] = useState<ImageBitmap | null>(null);
   const [emblemEnabled, setEmblemEnabled] = useState(false);
 
-  const [productPlacement, setProductPlacement] = useState<Placement>(DEFAULT_PLACEMENT);
-  const [emblemPlacement, setEmblemPlacement] = useState<Placement>(DEFAULT_EMBLEM_PLACEMENT);
-  const [selectedSpecId, setSelectedSpecId] = useState<string>(SIZE_SPECS[0].id);
+  const [productPlacements, setProductPlacements] = useState<Record<SizeSpecId, Placement>>(
+    () => fillAll(DEFAULT_PLACEMENT),
+  );
+  const [emblemPlacements, setEmblemPlacements] = useState<Record<SizeSpecId, Placement>>(
+    () => fillAll(DEFAULT_EMBLEM_PLACEMENT),
+  );
+  const [selectedSpecId, setSelectedSpecId] = useState<SizeSpecId>(SIZE_SPECS[0].id);
 
   const [bgPreview, setBgPreview] = useState<HTMLImageElement | null>(null);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
+
+  const productPlacement = productPlacements[selectedSpecId];
+  const emblemPlacement = emblemPlacements[selectedSpecId];
 
   useEffect(() => {
     void loadTemplates();
   }, [loadTemplates]);
 
-  // decode product file → bitmap
   useEffect(() => {
     if (!productFile) {
       setProductBitmap(null);
@@ -65,7 +82,6 @@ export function GeneratePage() {
     };
   }, [productFile]);
 
-  // decode emblem file → bitmap
   useEffect(() => {
     if (!emblemFile) {
       setEmblemBitmap(null);
@@ -87,7 +103,6 @@ export function GeneratePage() {
     };
   }, [emblemFile]);
 
-  // load bg preview for selected spec
   useEffect(() => {
     const record = records[selectedSpecId];
     if (!record) {
@@ -108,6 +123,31 @@ export function GeneratePage() {
   const missing = requiredImageSpecs.filter((s) => !registered.has(s.id));
   const ready = missing.length === 0;
 
+  function setProductPlacement(p: Placement) {
+    setProductPlacements((prev) => ({ ...prev, [selectedSpecId]: p }));
+  }
+  function setEmblemPlacement(p: Placement) {
+    setEmblemPlacements((prev) => ({ ...prev, [selectedSpecId]: p }));
+  }
+  function copyProductToAll() {
+    setProductPlacements(fillAll(productPlacement));
+  }
+  function copyEmblemToAll() {
+    setEmblemPlacements(fillAll(emblemPlacement));
+  }
+  function resetProductCurrent() {
+    setProductPlacement(DEFAULT_PLACEMENT);
+  }
+  function resetEmblemCurrent() {
+    setEmblemPlacement(DEFAULT_EMBLEM_PLACEMENT);
+  }
+  function resetProductAll() {
+    setProductPlacements(fillAll(DEFAULT_PLACEMENT));
+  }
+  function resetEmblemAll() {
+    setEmblemPlacements(fillAll(DEFAULT_EMBLEM_PLACEMENT));
+  }
+
   async function handleGenerate() {
     if (!productFile) return;
     setStatus({ kind: 'running', progress: { done: 0, total: SIZE_SPECS.length } });
@@ -115,10 +155,13 @@ export function GeneratePage() {
       const result = await generateThumbnails(
         productFile,
         {
-          productPlacement,
+          productPlacements: productPlacements as PerSpecPlacements,
           emblem:
             emblemEnabled && emblemFile
-              ? { file: emblemFile, placement: emblemPlacement }
+              ? {
+                  file: emblemFile,
+                  placements: emblemPlacements as PerSpecPlacements,
+                }
               : null,
         },
         (progress) => setStatus({ kind: 'running', progress }),
@@ -148,7 +191,7 @@ export function GeneratePage() {
           <div>
             <h1 className="text-3xl font-semibold tracking-tight">썸네일 일괄 생성</h1>
             <p className="mt-1 text-sm text-gray-500">
-              누끼 + 엠블럼 → 10규격 썸네일 ZIP
+              누끼 + 엠블럼 → 10규격 썸네일 ZIP (규격별 위치/크기 개별 조정)
             </p>
           </div>
           <Link
@@ -177,11 +220,10 @@ export function GeneratePage() {
         )}
 
         <div className="grid gap-6 lg:grid-cols-2">
-          {/* Left: Inputs + controls */}
           <div className="space-y-4">
             <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
               <label className="block text-sm font-medium text-gray-700">
-                1. 누끼 이미지 (PNG, 투명 배경 권장)
+                1. 누끼 이미지
               </label>
               <input
                 type="file"
@@ -195,8 +237,7 @@ export function GeneratePage() {
               />
               {productFile && productBitmap && (
                 <p className="mt-2 text-xs text-gray-500">
-                  {productFile.name} · 원본 {productBitmap.width}×{productBitmap.height} ·{' '}
-                  {(productFile.size / 1024).toFixed(1)} KB
+                  {productFile.name} · 원본 {productBitmap.width}×{productBitmap.height}
                 </p>
               )}
             </div>
@@ -223,8 +264,7 @@ export function GeneratePage() {
                   setEmblemFile(f);
                   if (f) setEmblemEnabled(true);
                 }}
-                disabled={!emblemEnabled && !emblemFile}
-                className="mt-2 block w-full text-sm text-gray-700 file:mr-3 file:rounded file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200 disabled:opacity-50"
+                className="mt-2 block w-full text-sm text-gray-700 file:mr-3 file:rounded file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200"
               />
               {emblemFile && emblemBitmap && (
                 <p className="mt-2 text-xs text-gray-500">
@@ -234,18 +274,29 @@ export function GeneratePage() {
             </div>
 
             <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-              <p className="mb-3 text-sm font-medium text-gray-700">3. 위치 / 크기 조정</p>
+              <div className="mb-3 flex items-center justify-between">
+                <p className="text-sm font-medium text-gray-700">
+                  3. 위치/크기 — <span className="font-mono text-xs text-blue-600">{selectedSpecId}</span>
+                </p>
+                <span className="text-[10px] text-gray-400">규격별 개별 적용</span>
+              </div>
+
               <PlacementSliders
                 label="제품"
                 placement={productPlacement}
                 onChange={setProductPlacement}
               />
-              <button
-                onClick={() => setProductPlacement(DEFAULT_PLACEMENT)}
-                className="mt-2 text-xs text-blue-600 hover:underline"
-              >
-                제품 위치 초기화
-              </button>
+              <div className="mt-2 flex flex-wrap gap-3 text-xs">
+                <button onClick={resetProductCurrent} className="text-blue-600 hover:underline">
+                  현재 규격 초기화
+                </button>
+                <button onClick={copyProductToAll} className="text-blue-600 hover:underline">
+                  모든 규격에 복사
+                </button>
+                <button onClick={resetProductAll} className="text-gray-500 hover:underline">
+                  전체 초기화
+                </button>
+              </div>
 
               {emblemEnabled && (
                 <>
@@ -255,12 +306,17 @@ export function GeneratePage() {
                     placement={emblemPlacement}
                     onChange={setEmblemPlacement}
                   />
-                  <button
-                    onClick={() => setEmblemPlacement(DEFAULT_EMBLEM_PLACEMENT)}
-                    className="mt-2 text-xs text-blue-600 hover:underline"
-                  >
-                    엠블럼 위치 초기화
-                  </button>
+                  <div className="mt-2 flex flex-wrap gap-3 text-xs">
+                    <button onClick={resetEmblemCurrent} className="text-blue-600 hover:underline">
+                      현재 규격 초기화
+                    </button>
+                    <button onClick={copyEmblemToAll} className="text-blue-600 hover:underline">
+                      모든 규격에 복사
+                    </button>
+                    <button onClick={resetEmblemAll} className="text-gray-500 hover:underline">
+                      전체 초기화
+                    </button>
+                  </div>
                 </>
               )}
             </div>
@@ -303,9 +359,8 @@ export function GeneratePage() {
             )}
           </div>
 
-          {/* Right: Preview canvas */}
           <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-            <p className="mb-3 text-sm font-medium text-gray-700">미리보기 (드래그로 이동)</p>
+            <p className="mb-3 text-sm font-medium text-gray-700">미리보기 · 드래그로 이동</p>
             <PlacementEditor
               productBitmap={productBitmap}
               emblemBitmap={emblemBitmap}
@@ -316,7 +371,7 @@ export function GeneratePage() {
               selectedSpecId={selectedSpecId}
               onProductPlacementChange={setProductPlacement}
               onEmblemPlacementChange={setEmblemPlacement}
-              onSelectedSpecChange={setSelectedSpecId}
+              onSelectedSpecChange={(id) => setSelectedSpecId(id as SizeSpecId)}
             />
           </div>
         </div>

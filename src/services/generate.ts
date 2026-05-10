@@ -1,5 +1,5 @@
 import JSZip from 'jszip';
-import { SIZE_SPECS, type SizeSpec } from '../domain/specs';
+import { SIZE_SPECS, type SizeSpec, type SizeSpecId } from '../domain/specs';
 import { DEFAULT_PLACEMENT } from '../domain/defaults';
 import type { CompositorBgInput, Placement } from '../domain/types';
 import { compose } from '../domain/compositor/compose';
@@ -20,9 +20,14 @@ export type GenerateResult = {
   failures: { specId: string; error: string }[];
 };
 
+export type PerSpecPlacements = Partial<Record<SizeSpecId, Placement>>;
+
 export type GenerateOptions = {
-  productPlacement?: Placement;
-  emblem?: { file: File; placement: Placement } | null;
+  productPlacements?: PerSpecPlacements;
+  emblem?: {
+    file: File;
+    placements: PerSpecPlacements;
+  } | null;
 };
 
 export class MissingTemplatesError extends Error {
@@ -39,12 +44,18 @@ function deriveProductName(file: File): string {
   return sanitizeProductName(base) || 'product';
 }
 
+function placementFor(
+  map: PerSpecPlacements | undefined,
+  specId: SizeSpecId,
+): Placement {
+  return map?.[specId] ?? DEFAULT_PLACEMENT;
+}
+
 export async function generateThumbnails(
   productFile: File,
   options: GenerateOptions = {},
   onProgress?: (p: GenerateProgress) => void,
 ): Promise<GenerateResult> {
-  const productPlacement = options.productPlacement ?? DEFAULT_PLACEMENT;
   const emblemSpec = options.emblem ?? null;
 
   const records = await getAllTemplates();
@@ -76,13 +87,18 @@ export async function generateThumbnails(
         bgInput = { kind: 'image', bitmap };
       }
 
+      const productPlacement = placementFor(options.productPlacements, spec.id);
+      const emblemPlacement = emblemSpec
+        ? placementFor(emblemSpec.placements, spec.id)
+        : undefined;
+
       const pngBlob = await compose(
         spec,
         bgInput,
         productBitmap,
         productPlacement,
         emblemBitmap ?? undefined,
-        emblemBitmap && emblemSpec ? emblemSpec.placement : undefined,
+        emblemBitmap && emblemPlacement ? emblemPlacement : undefined,
       );
 
       const filename = outputFilename(spec, productName);
@@ -111,9 +127,18 @@ export async function generateThumbnails(
         schemaVersion: 1,
         productName,
         generatedAt: new Date().toISOString(),
-        productPlacement,
+        productPlacements: SIZE_SPECS.reduce<Record<string, Placement>>((acc, s) => {
+          acc[s.id] = placementFor(options.productPlacements, s.id);
+          return acc;
+        }, {}),
         emblem: emblemSpec
-          ? { filename: emblemSpec.file.name, placement: emblemSpec.placement }
+          ? {
+              filename: emblemSpec.file.name,
+              placements: SIZE_SPECS.reduce<Record<string, Placement>>((acc, s) => {
+                acc[s.id] = placementFor(emblemSpec.placements, s.id);
+                return acc;
+              }, {}),
+            }
           : null,
         specs: SIZE_SPECS.map((s) => ({
           id: s.id,
