@@ -32,7 +32,7 @@ Plans:
 - [x] 01-01-PLAN.md — Project scaffolding (Vite + React 19 + TS strict + Vitest + Tailwind)
 - [x] 01-02-PLAN.md — Domain types: SIZE_SPECS, Placement, PresetDoc (FND-01, FND-02, FND-03)
 - [x] 01-03-PLAN.md — Pure compose() function + helpers (geometry, decode, encode, filename) (FND-04, FND-05)
-- [ ] 01-04-PLAN.md — Test env + pixel snapshots × 3 aspects × 3 specs + worker byte-equality (FND-04, FND-06)
+- [x] 01-04-PLAN.md — Test env + pixel snapshots × 3 aspects × 3 specs + worker byte-equality (FND-04, FND-06) — work shipped (842afd8 / 593656c / 0682257); Task 4 = blocking human-verify checkpoint pending
 
 ### Phase 2: Template Management
 **Goal:** User can register, validate, replace, and visually verify all 10 background templates, with persistence surviving browser reload.

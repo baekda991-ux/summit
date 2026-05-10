@@ -12,7 +12,7 @@
 - [x] **FND-03**: 프리셋 문서에 `schemaVersion: 1` 필드가 포함되어 향후 마이그레이션이 가능하다
 - [x] **FND-04**: 순수 TypeScript `compose(spec, bg, product, emblem?, placement) → Blob` 함수가 메인 스레드와 워커에서 동일하게 동작한다 (WYSIWYG 보장)
 - [x] **FND-05**: 컴포지터는 PNG 출력만 지원하며, `colorSpaceConversion: 'none'` + `premultiplyAlpha: 'none'` 옵션으로 색상/알파 왜곡을 방지한다
-- [ ] **FND-06**: 다양한 종횡비(정사각/세로/가로)의 누끼로 컴포지터의 픽셀 스냅샷 테스트가 통과한다
+- [x] **FND-06**: 다양한 종횡비(정사각/세로/가로)의 누끼로 컴포지터의 픽셀 스냅샷 테스트가 통과한다
 
 ### Template Management (바탕이미지)
 
@@ -102,7 +102,7 @@
 |-------------|-------|--------|
 | FND-01..03 | Phase 1 | ✅ Complete (Plan 01-02) |
 | FND-04, FND-05 | Phase 1 | ✅ Complete (Plan 01-03) |
-| FND-06 | Phase 1 | Pending (Plan 01-04) |
+| FND-06 | Phase 1 | ✅ Complete (Plan 01-04) |
 | TPL-01..05 | Phase 2 | Pending |
 | PRE-01..09 | Phase 3 | Pending |
 | GEN-01..05 | Phase 4 | Pending |

@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-05-10T12:35:00.000Z"
+last_updated: "2026-05-10T03:45:53.183Z"
 progress:
   total_phases: 6
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 4
-  completed_plans: 3
-  percent: 12
+  completed_plans: 4
+  percent: 100
 ---
 
 # Project State: Product Thumbnail Generator
@@ -25,30 +25,33 @@ progress:
 
 ## Current Position
 
-Phase: 01 (foundation-compositor-data-model) — EXECUTING
-Plan: 4 of 4 (Plans 01-01, 01-02, 01-03 complete)
+Phase: 01 (foundation-compositor-data-model) — Plan 04 work shipped, Task 4 = blocking human-verify checkpoint
+Plan: 4 of 4 (all plans technically complete; Plan 04 emits a blocking checkpoint at Task 4)
 
-- **Phase:** 1 — Foundation — Compositor & Data Model (in progress)
-- **Plan:** 01-03 complete (pure compose() + helpers). Next: 01-04 — Test env + pixel snapshots
-- **Status:** Executing Phase 01
-- **Progress:** █░░░░░░░░░ 12% (3/4 plans of Phase 1 complete; 0/6 phases complete)
+- **Phase:** 1 — Foundation — Compositor & Data Model (closing)
+- **Plan:** 01-04 Tasks 1-3 complete (842afd8 browser-mode env, 593656c snapshot suite + Pitfall 1 trap, 0682257 worker parity). Task 4 is `checkpoint:human-verify gate=blocking` — awaiting user approval before Phase 2 starts.
+- **Status:** Plan 4 work landed; awaiting human checkpoint approval to formally close Phase 1.
+- **Progress:** ████████░░ 100% of Phase 1 plans (4/4); awaiting checkpoint approval; 0/6 phases formally closed
 
 ## Performance Metrics
 
 | Metric | Value |
 |--------|-------|
 | Phases planned | 6 |
-| Phases complete | 0 |
+| Phases complete | 0 (Phase 1 awaiting checkpoint approval) |
 | v1 requirements | 36 |
 | Requirements mapped | 36 / 36 |
 | Plans drafted | 4 |
-| Plans complete | 2 |
+| Plans complete | 4 (01-04 Task 4 checkpoint pending) |
 | 01-01 duration | 6 min |
 | 01-01 files changed | 15 |
 | 01-02 duration | 4 min |
 | 01-02 files changed | 6 |
 | 01-03 duration | 3 min |
 | 01-03 files changed | 10 |
+| 01-04 duration | 5 min |
+| 01-04 files changed | 11 |
+| 01-04 tests added | 22 (12 snapshot/centroid/filename + 1 worker parity + 9 base64 PNG snapshots stored) |
 
 ## Accumulated Context
 
@@ -65,15 +68,20 @@ Plan: 4 of 4 (Plans 01-01, 01-02, 01-03 complete)
 - **No tsconfig project references** — Vite tooling files use a standalone tsconfig.node.json typecheck-only config; build uses `tsc -p tsconfig.json --noEmit && vite build`. Source: 01-01 SUMMARY (Rule 3 deviation 1).
 - **`SIZE_SPEC_BY_ID` typed as `Record<SizeSpecId, SizeSpec>`** (not the const-tuple union) — lookup-by-id returns the base shape with optional `grayHex`, while `SIZE_SPECS` keeps narrow `as const` literals for `SizeSpecId` derivation. Source: 01-02 SUMMARY (Rule 1 deviation).
 - **`compose()` signature placement-first**: `(spec, bgInput, productBitmap, placement, emblemBitmap?, emblemPlacement?) → Promise<Blob>` — chosen over CONTEXT D-09's prose order (emblem-before-placement) so the common no-emblem call site stays clean. Source: 01-03 SUMMARY (Rule 3 deviation).
-- **happy-dom lacks OffscreenCanvas/createImageBitmap** — Plan 01-03 smoke test gated with `it.skipIf`; Plan 01-04 must wire a canvas-capable env (Vitest browser mode preferred). Source: 01-03 SUMMARY.
+- **happy-dom lacks OffscreenCanvas/createImageBitmap** — Plan 01-03 smoke test gated with `it.skipIf`; Plan 01-04 wired Vitest browser mode (Playwright/Chromium). Source: 01-03 / 01-04 SUMMARY.
+- **Vitest browser mode (Playwright/Chromium) is the canonical test env from Phase 1 onward** — happy-dom is no longer in the test path; all future test plans assume real `OffscreenCanvas` + `createImageBitmap` + `Worker(new URL(...))`. Source: 01-04 SUMMARY.
+- **Pixel snapshots stored as base64 of PNG bytes via Vitest's `toMatchSnapshot`** (NOT separate .png files) — D-15 byte-identical tolerance with zero browser→host filesystem RPC. Source: 01-04 SUMMARY.
+- **Vitest 2.1.9 browser config field is `name: 'chromium'`, NOT `instances: [{...}]`** — `instances` is Vitest 3.x. Plan-level Vitest pin is `^2.1.0`. Source: 01-04 SUMMARY (Rule 3 deviation 1).
 
 ### Open Todos
 
 - [x] `/gsd-plan-phase 1` — decompose Foundation phase into executable plans
 - [x] Execute Plan 01-02 — Domain types (SIZE_SPECS, Placement, PresetDoc)
 - [x] Execute Plan 01-03 — Pure compose() function + helpers
-- [ ] Execute Plan 01-04 — Test env + pixel snapshots (must wire canvas-capable env per 01-03 SUMMARY)
-- [ ] Verify aspect-ratio behavior with square + portrait + landscape sample PNGs (Phase 1 gap noted in SUMMARY.md)
+- [x] Execute Plan 01-04 Tasks 1-3 — browser-mode test env, 9-case snapshot suite + Pitfall 1 trap, worker parity
+- [x] Verify aspect-ratio behavior with square + portrait + landscape PNGs (synthetic; user may add real cutouts)
+- [ ] **Checkpoint (Plan 01-04 Task 4):** user reviews snapshot outputs and approves Phase 1 close-out
+- [ ] After checkpoint approval: write `01-PHASE-SUMMARY.md`, mark Phase 1 complete, run `/gsd-plan-phase 2`
 
 ### Blockers
 
@@ -86,9 +94,9 @@ None.
 
 ## Session Continuity
 
-- **Next command:** Execute Plan 01-04 (Test env + pixel snapshots)
-- **Last action:** Plan 01-03 complete — pure compose() + helpers committed (Task 1 RED c78007e, GREEN 30bbd56; Task 2 RED fa21a2e, GREEN f63fc99). 20 passed | 1 skipped; typecheck exits 0.
-- **Resume hint:** `src/domain/compositor/{compose,geometry,decode,encode,filename,index}.ts` are in place. Plan 01-04 must wire a canvas-capable test env (happy-dom does NOT provide OffscreenCanvas/createImageBitmap — see 01-03 SUMMARY "Test Environment Note"). Recommended: Vitest browser mode (`@vitest/browser` + Playwright). Then add pixel-snapshot assertions for square/portrait/landscape product PNGs across 3 representative specs (FND-06).
+- **Next command:** User reviews Plan 01-04 checkpoint (Task 4); on "approved", a follow-up agent writes `01-PHASE-SUMMARY.md` and triggers `/gsd-plan-phase 2`.
+- **Last action:** Plan 01-04 Tasks 1-3 shipped (842afd8 browser-mode env + synthetic fixtures; 593656c 9-case snapshot suite + Pitfall 1 trap demoed and reverted; 0682257 worker parity harness). Suite: 6 files / 34 tests pass; typecheck exit 0.
+- **Resume hint:** Run `npx vitest run` to confirm green. Snapshots live in `test/domain/__snapshots__/compose.snapshot.test.ts.snap`. Optional next steps for the user: drop real cutouts in `test/fixtures/cutouts/{square,portrait,landscape}.png` for additional coverage; re-run the Pitfall 1 trap (remove `- w/2` from `placementToDrawRect.x` → expect 9 centroid failures → revert).
 
 ---
 *State initialized: 2026-05-10*
