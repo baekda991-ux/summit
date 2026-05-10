@@ -5,7 +5,7 @@ import path from 'node:path';
 // createImageBitmap are real (happy-dom does not provide them — see 01-03 SUMMARY).
 export default defineConfig({
   test: {
-    include: ['test/**/*.test.ts'],
+    include: ['test/**/*.test.ts', 'test/**/*.test.tsx'],
     browser: {
       enabled: true,
       provider: 'playwright',
