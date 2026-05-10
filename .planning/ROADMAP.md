@@ -45,7 +45,11 @@ Plans:
   3. After a hard browser reload, all uploaded templates are still present (verified by IndexedDB Blob round-trip).
   4. User can replace or delete any individual template slot without affecting other slots.
   5. User can view all 10 registered templates simultaneously on a single overview screen.
-**Plans:** TBD
+**Plans:** 3 plans
+Plans:
+- [ ] 02-01-PLAN.md — Persistence layer: idb, db.ts, templates.service.ts, templates.store.ts + service tests (TPL-02, TPL-03)
+- [ ] 02-02-PLAN.md — Routing + page shell + 10-up grid: react-router-dom, App.tsx, TemplatesPage, TemplateGrid, GraySlotCard (TPL-05)
+- [ ] 02-03-PLAN.md — TemplateSlot upload UX: drag-drop, click-browse, dimension error, preview, replace, delete (TPL-01, TPL-02, TPL-04)
 **UI hint:** yes
 
 ### Phase 3: Preset Editor
@@ -108,7 +112,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation — Compositor & Data Model | 3/4 | In progress | - |
-| 2. Template Management | 0/0 | Not started | - |
+| 2. Template Management | 0/3 | Not started | - |
 | 3. Preset Editor | 0/0 | Not started | - |
 | 4. Single-Product Generation | 0/0 | Not started | - |
 | 5. Batch Processing | 0/0 | Not started | - |
