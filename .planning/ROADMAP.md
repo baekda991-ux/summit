@@ -31,7 +31,7 @@
 Plans:
 - [x] 01-01-PLAN.md — Project scaffolding (Vite + React 19 + TS strict + Vitest + Tailwind)
 - [x] 01-02-PLAN.md — Domain types: SIZE_SPECS, Placement, PresetDoc (FND-01, FND-02, FND-03)
-- [ ] 01-03-PLAN.md — Pure compose() function + helpers (geometry, decode, encode, filename) (FND-04, FND-05)
+- [x] 01-03-PLAN.md — Pure compose() function + helpers (geometry, decode, encode, filename) (FND-04, FND-05)
 - [ ] 01-04-PLAN.md — Test env + pixel snapshots × 3 aspects × 3 specs + worker byte-equality (FND-04, FND-06)
 
 ### Phase 2: Template Management
@@ -107,7 +107,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation — Compositor & Data Model | 2/4 | In progress | - |
+| 1. Foundation — Compositor & Data Model | 3/4 | In progress | - |
 | 2. Template Management | 0/0 | Not started | - |
 | 3. Preset Editor | 0/0 | Not started | - |
 | 4. Single-Product Generation | 0/0 | Not started | - |
