@@ -3,13 +3,17 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Plan 4 work landed; awaiting human checkpoint approval to formally close Phase 1.
-last_updated: "2026-05-10T04:06:27.131Z"
+last_updated: "2026-05-10T13:09:00Z"
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 7
-  completed_plans: 5
-  percent: 71
+  completed_plans: 6
+  percent: 86
+phase_2_progress:
+  total_plans: 3
+  completed_plans: 2
+  percent: 67
 ---
 
 # Project State: Product Thumbnail Generator
@@ -31,7 +35,7 @@ Plan: 4 of 4 (all plans technically complete; Plan 04 emits a blocking checkpoin
 - **Phase:** 1 — Foundation — Compositor & Data Model (closing)
 - **Plan:** 01-04 Tasks 1-3 complete (842afd8 browser-mode env, 593656c snapshot suite + Pitfall 1 trap, 0682257 worker parity). Task 4 is `checkpoint:human-verify gate=blocking` — awaiting user approval before Phase 2 starts.
 - **Status:** Plan 4 work landed; awaiting human checkpoint approval to formally close Phase 1.
-- **Progress:** [███████░░░] 71%
+- **Progress:** [█████████░] 86%
 
 ## Performance Metrics
 
@@ -53,6 +57,7 @@ Plan: 4 of 4 (all plans technically complete; Plan 04 emits a blocking checkpoin
 | 01-04 files changed | 11 |
 | 01-04 tests added | 22 (12 snapshot/centroid/filename + 1 worker parity + 9 base64 PNG snapshots stored) |
 | Phase 02 P01 | 6min | 2 tasks | 6 files |
+| Phase 02 P02 | 3min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -83,6 +88,9 @@ Plan: 4 of 4 (all plans technically complete; Plan 04 emits a blocking checkpoin
 - [x] Verify aspect-ratio behavior with square + portrait + landscape PNGs (synthetic; user may add real cutouts)
 - [ ] **Checkpoint (Plan 01-04 Task 4):** user reviews snapshot outputs and approves Phase 1 close-out
 - [ ] After checkpoint approval: write `01-PHASE-SUMMARY.md`, mark Phase 1 complete, run `/gsd-plan-phase 2`
+- [x] Execute Plan 02-01 — Template persistence service (idb + Zustand + 6 service tests)
+- [x] Execute Plan 02-02 — Routing + 10-up grid (react-router-dom, TemplatesPage, TemplateGrid, GraySlotCard)
+- [ ] Execute Plan 02-03 — TemplateSlot upload UX (drag-drop, validate, preview, replace, delete)
 
 ### Blockers
 
@@ -95,8 +103,8 @@ None.
 
 ## Session Continuity
 
-- **Next command:** User reviews Plan 01-04 checkpoint (Task 4); on "approved", a follow-up agent writes `01-PHASE-SUMMARY.md` and triggers `/gsd-plan-phase 2`.
-- **Last action:** Plan 01-04 Tasks 1-3 shipped (842afd8 browser-mode env + synthetic fixtures; 593656c 9-case snapshot suite + Pitfall 1 trap demoed and reverted; 0682257 worker parity harness). Suite: 6 files / 34 tests pass; typecheck exit 0.
+- **Next command:** Execute Plan 02-03 (TemplateSlot upload UX: drag-drop, click-browse, dimension error, preview, replace, delete) — TPL-01, TPL-02, TPL-04.
+- **Last action:** Plan 02-02 shipped — react-router-dom v7 wired, BrowserRouter at root, /templates route mounts TemplatesPage, TemplateGrid iterates SIZE_SPECS (1 GraySlotCard + 9 dashed empty-state cards). Commits 211b00d (routes) + 029942b (grid + cards). 40/40 tests green; build + typecheck exit 0.
 - **Resume hint:** Run `npx vitest run` to confirm green. Snapshots live in `test/domain/__snapshots__/compose.snapshot.test.ts.snap`. Optional next steps for the user: drop real cutouts in `test/fixtures/cutouts/{square,portrait,landscape}.png` for additional coverage; re-run the Pitfall 1 trap (remove `- w/2` from `placementToDrawRect.x` → expect 9 centroid failures → revert).
 
 ---
