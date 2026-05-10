@@ -24,6 +24,16 @@ pnpm-debug.log*
 # pixel-snapshot diffs (Plan 04 will generate these)
 test/__snapshots__/*.actual.png
 
+# Vitest browser-mode auto-captured DOM screenshots on failure (debug only)
+test/**/__screenshots__/
+
+# Optional user-supplied real product cutouts (do not commit brand assets)
+test/fixtures/cutouts/*.png
+
+# Playwright caches
+playwright-report/
+test-results/
+
 # tsbuildinfo
 *.tsbuildinfo
 .tsbuild-node/
