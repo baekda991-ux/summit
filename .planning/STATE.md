@@ -2,18 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Plan 4 work landed; awaiting human checkpoint approval to formally close Phase 1.
-last_updated: "2026-05-10T13:09:00Z"
+status: Phase 2 implementation shipped; awaiting human checkpoint approval to formally close Phase 2.
+last_updated: "2026-05-10T04:13:45.185Z"
 progress:
   total_phases: 6
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 7
-  completed_plans: 6
-  percent: 86
-phase_2_progress:
-  total_plans: 3
-  completed_plans: 2
-  percent: 67
+  completed_plans: 7
+  percent: 100
 ---
 
 # Project State: Product Thumbnail Generator
@@ -29,13 +25,13 @@ phase_2_progress:
 
 ## Current Position
 
-Phase: 01 (foundation-compositor-data-model) — Plan 04 work shipped, Task 4 = blocking human-verify checkpoint
-Plan: 4 of 4 (all plans technically complete; Plan 04 emits a blocking checkpoint at Task 4)
+Phase: 02 (template-management) — All 3 plans complete; awaiting human verify checkpoint to close phase
+Plan: 3 of 3 (02-03 Task 3 checkpoint deferred to user — autonomous mode)
 
-- **Phase:** 1 — Foundation — Compositor & Data Model (closing)
-- **Plan:** 01-04 Tasks 1-3 complete (842afd8 browser-mode env, 593656c snapshot suite + Pitfall 1 trap, 0682257 worker parity). Task 4 is `checkpoint:human-verify gate=blocking` — awaiting user approval before Phase 2 starts.
-- **Status:** Plan 4 work landed; awaiting human checkpoint approval to formally close Phase 1.
-- **Progress:** [█████████░] 86%
+- **Phase:** 2 — Template Management (closing)
+- **Plan:** 02-03 Tasks 1-2 complete (fe5c7b5 TemplateSlot component, 1566042 tests). Task 3 = `checkpoint:human-verify gate=blocking` — deferred for user.
+- **Status:** Phase 2 implementation shipped; awaiting human checkpoint approval to formally close Phase 2.
+- **Progress:** [██████████] 100%
 
 ## Performance Metrics
 
@@ -58,6 +54,7 @@ Plan: 4 of 4 (all plans technically complete; Plan 04 emits a blocking checkpoin
 | 01-04 tests added | 22 (12 snapshot/centroid/filename + 1 worker parity + 9 base64 PNG snapshots stored) |
 | Phase 02 P01 | 6min | 2 tasks | 6 files |
 | Phase 02 P02 | 3min | 2 tasks | 7 files |
+| Phase 02 P03 | 2min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -78,6 +75,9 @@ Plan: 4 of 4 (all plans technically complete; Plan 04 emits a blocking checkpoin
 - **Vitest browser mode (Playwright/Chromium) is the canonical test env from Phase 1 onward** — happy-dom is no longer in the test path; all future test plans assume real `OffscreenCanvas` + `createImageBitmap` + `Worker(new URL(...))`. Source: 01-04 SUMMARY.
 - **Pixel snapshots stored as base64 of PNG bytes via Vitest's `toMatchSnapshot`** (NOT separate .png files) — D-15 byte-identical tolerance with zero browser→host filesystem RPC. Source: 01-04 SUMMARY.
 - **Vitest 2.1.9 browser config field is `name: 'chromium'`, NOT `instances: [{...}]`** — `instances` is Vitest 3.x. Plan-level Vitest pin is `^2.1.0`. Source: 01-04 SUMMARY (Rule 3 deviation 1).
+- **Per-action Zustand selectors in components** (`useTemplatesStore((s) => s.upload)`) — avoid root-state destructure so a 9-slot grid does not re-render on unrelated record updates. Source: 02-03 SUMMARY.
+- **`afterEach(cleanup)` is mandatory for `@testing-library/react` tests in Vitest browser mode** — no auto-cleanup; stale DOM survives between renders and corrupts `document.querySelector` lookups. Source: 02-03 SUMMARY (Rule 1 deviation 3).
+- **Vitest `include` glob must list both `.ts` and `.tsx`** — `test/**/*.test.ts` silently skips component tests. Source: 02-03 SUMMARY (Rule 3 deviation 2).
 
 ### Open Todos
 
@@ -90,7 +90,9 @@ Plan: 4 of 4 (all plans technically complete; Plan 04 emits a blocking checkpoin
 - [ ] After checkpoint approval: write `01-PHASE-SUMMARY.md`, mark Phase 1 complete, run `/gsd-plan-phase 2`
 - [x] Execute Plan 02-01 — Template persistence service (idb + Zustand + 6 service tests)
 - [x] Execute Plan 02-02 — Routing + 10-up grid (react-router-dom, TemplatesPage, TemplateGrid, GraySlotCard)
-- [ ] Execute Plan 02-03 — TemplateSlot upload UX (drag-drop, validate, preview, replace, delete)
+- [x] Execute Plan 02-03 — TemplateSlot upload UX (drag-drop, validate, preview, replace, delete)
+- [ ] **Checkpoint (Plan 02-03 Task 3):** user verifies full upload flow at `/templates` (drag, dim-mismatch error, preview, replace, delete, hard-reload persistence) — autonomous mode skipped, deferred to user
+- [ ] After Phase 2 checkpoint approval: write `02-PHASE-SUMMARY.md`, run `/gsd-plan-phase 3`
 
 ### Blockers
 
@@ -103,9 +105,9 @@ None.
 
 ## Session Continuity
 
-- **Next command:** Execute Plan 02-03 (TemplateSlot upload UX: drag-drop, click-browse, dimension error, preview, replace, delete) — TPL-01, TPL-02, TPL-04.
-- **Last action:** Plan 02-02 shipped — react-router-dom v7 wired, BrowserRouter at root, /templates route mounts TemplatesPage, TemplateGrid iterates SIZE_SPECS (1 GraySlotCard + 9 dashed empty-state cards). Commits 211b00d (routes) + 029942b (grid + cards). 40/40 tests green; build + typecheck exit 0.
-- **Resume hint:** Run `npx vitest run` to confirm green. Snapshots live in `test/domain/__snapshots__/compose.snapshot.test.ts.snap`. Optional next steps for the user: drop real cutouts in `test/fixtures/cutouts/{square,portrait,landscape}.png` for additional coverage; re-run the Pitfall 1 trap (remove `- w/2` from `placementToDrawRect.x` → expect 9 centroid failures → revert).
+- **Next command:** User verifies Phase 2 checkpoint (manual UI verification at `/templates`); then `/gsd-plan-phase 3` to plan the preset editor.
+- **Last action:** Plan 02-03 shipped — TemplateSlot.tsx (drag-drop + click-browse + Korean dim-error + preview + 교체/삭제) wired into TemplatesPage via renderSlot. Commits fe5c7b5 (component) + 1566042 (5 tests + @testing-library/react). 45/45 tests green; build + typecheck exit 0. TPL-01, TPL-02, TPL-04 satisfied.
+- **Resume hint:** Run `npm run dev`, open `http://localhost:5173/templates`, exercise the verification script in 02-03-PLAN.md Task 3 (drag wrong-size, drag right-size, replace, delete, hard reload).
 
 ---
 *State initialized: 2026-05-10*

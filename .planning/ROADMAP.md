@@ -49,7 +49,7 @@ Plans:
 Plans:
 - [x] 02-01-PLAN.md — Persistence layer: idb, db.ts, templates.service.ts, templates.store.ts + service tests (TPL-02, TPL-03)
 - [x] 02-02-PLAN.md — Routing + page shell + 10-up grid: react-router-dom, App.tsx, TemplatesPage, TemplateGrid, GraySlotCard (TPL-05)
-- [ ] 02-03-PLAN.md — TemplateSlot upload UX: drag-drop, click-browse, dimension error, preview, replace, delete (TPL-01, TPL-02, TPL-04)
+- [x] 02-03-PLAN.md — TemplateSlot upload UX: drag-drop, click-browse, dimension error, preview, replace, delete (TPL-01, TPL-02, TPL-04)
 **UI hint:** yes
 
 ### Phase 3: Preset Editor
