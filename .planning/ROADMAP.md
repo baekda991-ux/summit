@@ -27,7 +27,12 @@
   3. `PresetDoc` carries `schemaVersion: 1` and is structured so future migrations can fan-in by version.
   4. The pure `compose(spec, bg, product, emblem?, placement) → Blob` function produces byte-identical PNG output when invoked from the main thread or from an OffscreenCanvas worker harness, with `colorSpaceConversion: 'none'` and `premultiplyAlpha: 'none'`.
   5. Vitest pixel-snapshot tests pass for square, portrait, and landscape product PNGs across at least 3 representative specs (proves placement math survives aspect-ratio variation per Pitfall 1).
-**Plans:** TBD
+**Plans:** 4 plans
+Plans:
+- [ ] 01-01-PLAN.md — Project scaffolding (Vite + React 19 + TS strict + Vitest + Tailwind)
+- [ ] 01-02-PLAN.md — Domain types: SIZE_SPECS, Placement, PresetDoc (FND-01, FND-02, FND-03)
+- [ ] 01-03-PLAN.md — Pure compose() function + helpers (geometry, decode, encode, filename) (FND-04, FND-05)
+- [ ] 01-04-PLAN.md — Test env + pixel snapshots × 3 aspects × 3 specs + worker byte-equality (FND-04, FND-06)
 
 ### Phase 2: Template Management
 **Goal:** User can register, validate, replace, and visually verify all 10 background templates, with persistence surviving browser reload.
