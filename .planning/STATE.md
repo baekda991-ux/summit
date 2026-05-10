@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-last_updated: "2026-05-10T00:00:00.000Z"
+last_updated: "2026-05-10T12:30:00.000Z"
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 4
-  completed_plans: 1
-  percent: 4
+  completed_plans: 2
+  percent: 8
 ---
 
 # Project State: Product Thumbnail Generator
@@ -26,12 +26,12 @@ progress:
 ## Current Position
 
 Phase: 01 (foundation-compositor-data-model) — EXECUTING
-Plan: 2 of 4 (Plan 01-01 complete)
+Plan: 3 of 4 (Plans 01-01, 01-02 complete)
 
 - **Phase:** 1 — Foundation — Compositor & Data Model (in progress)
-- **Plan:** 01-01 complete (project scaffold). Next: 01-02 — Domain types: SIZE_SPECS, Placement, PresetDoc
+- **Plan:** 01-02 complete (domain types). Next: 01-03 — Pure compose() function + helpers
 - **Status:** Executing Phase 01
-- **Progress:** █░░░░░░░░░ 4% (1/4 plans of 24 total complete; 0/6 phases complete)
+- **Progress:** █░░░░░░░░░ 8% (2/4 plans of Phase 1 complete; 0/6 phases complete)
 
 ## Performance Metrics
 
@@ -42,9 +42,11 @@ Plan: 2 of 4 (Plan 01-01 complete)
 | v1 requirements | 36 |
 | Requirements mapped | 36 / 36 |
 | Plans drafted | 4 |
-| Plans complete | 1 |
+| Plans complete | 2 |
 | 01-01 duration | 6 min |
 | 01-01 files changed | 15 |
+| 01-02 duration | 4 min |
+| 01-02 files changed | 6 |
 
 ## Accumulated Context
 
@@ -59,11 +61,12 @@ Plan: 2 of 4 (Plan 01-01 complete)
 - **Hard cap 100 products / batch** — memory protection. Source: BAT-07, Pitfall 4.
 - **npm (not pnpm) chosen as package manager for v1** — host machine had no pnpm; both work, lockfile is npm. Source: 01-01 SUMMARY.
 - **No tsconfig project references** — Vite tooling files use a standalone tsconfig.node.json typecheck-only config; build uses `tsc -p tsconfig.json --noEmit && vite build`. Source: 01-01 SUMMARY (Rule 3 deviation 1).
+- **`SIZE_SPEC_BY_ID` typed as `Record<SizeSpecId, SizeSpec>`** (not the const-tuple union) — lookup-by-id returns the base shape with optional `grayHex`, while `SIZE_SPECS` keeps narrow `as const` literals for `SizeSpecId` derivation. Source: 01-02 SUMMARY (Rule 1 deviation)._
 
 ### Open Todos
 
 - [x] `/gsd-plan-phase 1` — decompose Foundation phase into executable plans
-- [ ] Execute Plan 01-02 — Domain types (SIZE_SPECS, Placement, PresetDoc)
+- [x] Execute Plan 01-02 — Domain types (SIZE_SPECS, Placement, PresetDoc)
 - [ ] Execute Plan 01-03 — Pure compose() function + helpers
 - [ ] Execute Plan 01-04 — Test env + pixel snapshots
 - [ ] Verify aspect-ratio behavior with square + portrait + landscape sample PNGs (Phase 1 gap noted in SUMMARY.md)
@@ -79,9 +82,9 @@ None.
 
 ## Session Continuity
 
-- **Next command:** Execute Plan 01-02 (Domain types: SIZE_SPECS, Placement, PresetDoc)
-- **Last action:** Plan 01-01 complete — project scaffold committed (b413a89). npm install / typecheck / build / test all green.
-- **Resume hint:** Scaffold is in place. Plan 01-02 drops typed `SIZE_SPECS` into `src/domain/specs.ts` with the locked 10-row spec table from 01-CONTEXT.md (gray BG `#f7f7f7`, Korean logoVariant labels, filename pattern locked).
+- **Next command:** Execute Plan 01-03 (Pure compose() function + helpers)
+- **Last action:** Plan 01-02 complete — domain types committed (RED 496ea46, GREEN 57a9ccf). 7/7 tests pass; typecheck exits 0.
+- **Resume hint:** `src/domain/{specs,types,defaults,index}.ts` are in place. Plan 01-03 builds the pure `compose(spec, bgInput, productBitmap, emblemBitmap?, placement, emblemPlacement?) → Blob` function on top of these contracts (D-09/D-10/D-11). Honor `colorSpaceConversion: 'none'` and `premultiplyAlpha: 'none'` on every `createImageBitmap` call.
 
 ---
 *State initialized: 2026-05-10*

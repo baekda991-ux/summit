@@ -7,9 +7,9 @@
 
 ### Foundation (Compositor & Data Model)
 
-- [ ] **FND-01**: 시스템은 10개 고정 규격(1000×1000 ×3, 700×700 ×2, 550×550 ×2, 686×412 ×1, 640×320 ×2)을 타입화된 단일 상수로 정의한다
-- [ ] **FND-02**: 프리셋 좌표는 정규화된 0..1 비율 + 센터 앵커 형식으로 저장한다 (절대 픽셀 사용 금지)
-- [ ] **FND-03**: 프리셋 문서에 `schemaVersion: 1` 필드가 포함되어 향후 마이그레이션이 가능하다
+- [x] **FND-01**: 시스템은 10개 고정 규격(1000×1000 ×3, 700×700 ×2, 550×550 ×2, 686×412 ×1, 640×320 ×2)을 타입화된 단일 상수로 정의한다
+- [x] **FND-02**: 프리셋 좌표는 정규화된 0..1 비율 + 센터 앵커 형식으로 저장한다 (절대 픽셀 사용 금지)
+- [x] **FND-03**: 프리셋 문서에 `schemaVersion: 1` 필드가 포함되어 향후 마이그레이션이 가능하다
 - [ ] **FND-04**: 순수 TypeScript `compose(spec, bg, product, emblem?, placement) → Blob` 함수가 메인 스레드와 워커에서 동일하게 동작한다 (WYSIWYG 보장)
 - [ ] **FND-05**: 컴포지터는 PNG 출력만 지원하며, `colorSpaceConversion: 'none'` + `premultiplyAlpha: 'none'` 옵션으로 색상/알파 왜곡을 방지한다
 - [ ] **FND-06**: 다양한 종횡비(정사각/세로/가로)의 누끼로 컴포지터의 픽셀 스냅샷 테스트가 통과한다
@@ -100,7 +100,8 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FND-01..06 | Phase 1 | Pending |
+| FND-01..03 | Phase 1 | ✅ Complete (Plan 01-02) |
+| FND-04..06 | Phase 1 | Pending |
 | TPL-01..05 | Phase 2 | Pending |
 | PRE-01..09 | Phase 3 | Pending |
 | GEN-01..05 | Phase 4 | Pending |
