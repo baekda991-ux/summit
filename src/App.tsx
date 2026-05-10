@@ -1,7 +1,11 @@
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { TemplatesPage } from './pages/TemplatesPage';
+
 export default function App() {
   return (
-    <main className="p-8 text-sm text-gray-600">
-      Foundation phase — UI begins in Phase 2.
-    </main>
+    <Routes>
+      <Route path="/" element={<Navigate to="/templates" replace />} />
+      <Route path="/templates" element={<TemplatesPage />} />
+    </Routes>
   );
 }
